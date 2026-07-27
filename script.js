@@ -129,18 +129,14 @@ document.addEventListener('DOMContentLoaded', function() {
       window.scratchSwipeCount = 0;
     }
     
-    // Re-initialize the map
     const mapContainer = document.getElementById('map');
     if (mapContainer) {
-      // Remove any existing map instance
       const existingMap = L.DomUtil.get('map');
       if (existingMap) {
         existingMap.remove();
       }
-      // Clear the container
       mapContainer.innerHTML = '';
       mapContainer._leaflet_id = null;
-      // Re-initialize
       initDistanceMap();
     }
     
@@ -502,40 +498,84 @@ document.addEventListener('DOMContentLoaded', function() {
     const cdAnimation = document.getElementById('cdAnimation');
     const playlistItems = document.querySelectorAll('.playlist-item');
     
+    // Use online audio sources that work
     const songs = [
-      { title: 'Love Song 1', artist: '❤️ For You', src: 'assets/audio/1.mp3' },
-      { title: 'Love Song 2', artist: '💕 My Heart', src: 'assets/audio/2.mp3' },
-      { title: 'Love Song 3', artist: '✨ Forever', src: 'assets/audio/3.mp3' },
-      { title: 'Love Song 4', artist: '🌹 Romance', src: 'assets/audio/4.mp3' },
-      { title: 'Love Song 5', artist: '💖 Eternal', src: 'assets/audio/5.mp3' }
+      { title: '❤️ Perfect', artist: 'Ed Sheeran', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+      { title: '💕 Love Story', artist: 'Instrumental', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+      { title: '✨ Forever', artist: 'Romantic Vibes', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
+      { title: '🌹 Soulmate', artist: 'Love Songs', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
+      { title: '💖 Eternal', artist: 'Heart Beats', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' }
     ];
     
     let currentSong = 0;
     let isShuffle = false;
     let isRepeat = false;
     let isPlaying = false;
+    let audioLoaded = false;
     
     function loadSong(index) {
       currentSong = index;
-      audio.src = songs[index].src;
-      title.textContent = songs[index].title;
-      artist.textContent = songs[index].artist;
+      const song = songs[index];
+      audio.src = song.src;
+      title.textContent = song.title;
+      artist.textContent = song.artist;
       audio.load();
+      audioLoaded = false;
+      duration.textContent = '0:00';
+      currentTime.textContent = '0:00';
+      progress.value = 0;
       
       playlistItems.forEach((item, i) => {
         item.style.background = i === index ? 'rgba(249,168,212,0.2)' : 'rgba(255,255,255,0.05)';
       });
       
+      // Show loading state
+      playBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      playBtn.disabled = true;
+      
+      audio.addEventListener('canplaythrough', function onCanPlay() {
+        audioLoaded = true;
+        playBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+        playBtn.disabled = false;
+        duration.textContent = formatTime(audio.duration || 0);
+        audio.removeEventListener('canplaythrough', onCanPlay);
+      });
+      
+      audio.addEventListener('error', function onError() {
+        playBtn.innerHTML = '<i class="fas fa-play"></i>';
+        playBtn.disabled = false;
+        audioLoaded = false;
+        audio.removeEventListener('error', onError);
+        // Try to load next song if this one fails
+        if (songs.length > 1) {
+          setTimeout(() => {
+            const nextIndex = (currentSong + 1) % songs.length;
+            loadSong(nextIndex);
+          }, 1000);
+        }
+      });
+      
       if (isPlaying) {
-        audio.play().catch(() => {});
-        playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        audio.play().catch(() => {
+          playBtn.innerHTML = '<i class="fas fa-play"></i>';
+          playBtn.disabled = false;
+        });
         cdAnimation.style.animationPlayState = 'running';
       }
     }
     
     function togglePlay() {
+      if (!audio.src) return;
+      if (!audioLoaded) {
+        audio.load();
+        setTimeout(() => togglePlay(), 500);
+        return;
+      }
       if (audio.paused) {
-        audio.play().catch(() => {});
+        audio.play().catch(() => {
+          playBtn.innerHTML = '<i class="fas fa-play"></i>';
+          playBtn.disabled = false;
+        });
         playBtn.innerHTML = '<i class="fas fa-pause"></i>';
         cdAnimation.style.animationPlayState = 'running';
         isPlaying = true;
@@ -602,7 +642,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     audio.addEventListener('timeupdate', () => {
-      if (audio.duration) {
+      if (audio.duration && !isNaN(audio.duration)) {
         const pct = (audio.currentTime / audio.duration) * 100;
         progress.value = pct;
         currentTime.textContent = formatTime(audio.currentTime);
@@ -611,7 +651,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     progress.addEventListener('input', () => {
-      if (audio.duration) {
+      if (audio.duration && !isNaN(audio.duration)) {
         audio.currentTime = (progress.value / 100) * audio.duration;
       }
     });
@@ -642,6 +682,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     function formatTime(seconds) {
+      if (!seconds || isNaN(seconds)) return '0:00';
       const mins = Math.floor(seconds / 60);
       const secs = Math.floor(seconds % 60);
       return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -666,6 +707,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const container = controls.parentElement;
     let controlsTimeout = null;
     let isPlaying = false;
+    
+    // Show a message when video can't load
+    video.addEventListener('error', function() {
+      const msg = document.createElement('p');
+      msg.style.cssText = 'color: #f9a8d4; padding: 20px; text-align: center;';
+      msg.innerHTML = '💕 A special video message would play here!<br>🎥 Please add a video to <code>assets/video/video.mp4</code>';
+      const parent = video.parentElement;
+      video.style.display = 'none';
+      parent.appendChild(msg);
+      
+      // Update controls to show video is unavailable
+      playBtn.disabled = true;
+      pauseBtn.disabled = true;
+    });
     
     function togglePlay() {
       if (video.paused) {
@@ -707,6 +762,14 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
     
+    // Only enable buttons if video can play
+    function updateButtonStates() {
+      const canPlay = video.readyState >= 2;
+      playBtn.disabled = !canPlay;
+      pauseBtn.disabled = !canPlay;
+      restartBtn.disabled = !canPlay;
+    }
+    
     playBtn.addEventListener('click', togglePlay);
     pauseBtn.addEventListener('click', () => {
       video.pause();
@@ -736,7 +799,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     video.addEventListener('timeupdate', () => {
-      if (video.duration) {
+      if (video.duration && !isNaN(video.duration)) {
         const pct = (video.currentTime / video.duration) * 100;
         progress.value = pct;
         currentTime.textContent = formatTime(video.currentTime);
@@ -745,7 +808,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     progress.addEventListener('input', () => {
-      if (video.duration) {
+      if (video.duration && !isNaN(video.duration)) {
         video.currentTime = (progress.value / 100) * video.duration;
       }
     });
@@ -758,6 +821,7 @@ document.addEventListener('DOMContentLoaded', function() {
       isPlaying = true;
       playBtn.innerHTML = '<i class="fas fa-pause"></i>';
       showControls();
+      updateButtonStates();
     });
     
     video.addEventListener('pause', () => {
@@ -766,6 +830,9 @@ document.addEventListener('DOMContentLoaded', function() {
       controls.style.opacity = '1';
     });
     
+    video.addEventListener('loadedmetadata', updateButtonStates);
+    video.addEventListener('canplay', updateButtonStates);
+    
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement) {
         fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
@@ -773,6 +840,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     function formatTime(seconds) {
+      if (!seconds || isNaN(seconds)) return '0:00';
       const mins = Math.floor(seconds / 60);
       const secs = Math.floor(seconds % 60);
       return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -782,6 +850,7 @@ document.addEventListener('DOMContentLoaded', function() {
     volume.value = 0.5;
     
     setTimeout(showControls, 500);
+    updateButtonStates();
   }
 
   function initLetters() {
@@ -862,9 +931,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function initDistanceMap() {
     const mapContainer = document.getElementById('map');
     
-    // Check if map is already initialized
     if (mapContainer._leaflet_id) {
-      // If map exists, remove it properly
       const existingMap = L.DomUtil.get('map');
       if (existingMap) {
         existingMap.remove();
@@ -873,7 +940,6 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
     
-    // Also check if there's a Leaflet map instance stored
     if (mapContainer._leaflet_map) {
       mapContainer._leaflet_map.remove();
       mapContainer._leaflet_map = null;
@@ -881,11 +947,9 @@ document.addEventListener('DOMContentLoaded', function() {
       mapContainer.innerHTML = '';
     }
     
-    // Clear any remaining leaflet containers
     const leafletContainers = mapContainer.querySelectorAll('.leaflet-container');
     leafletContainers.forEach(el => el.remove());
     
-    // Create the map
     const map = L.map('map', {
       center: [12.9716, 77.5946],
       zoom: 8,
@@ -894,7 +958,6 @@ document.addEventListener('DOMContentLoaded', function() {
       attributionControl: true
     });
     
-    // Store reference to map
     mapContainer._leaflet_map = map;
     
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
@@ -921,7 +984,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }).addTo(map);
     
     let offset = 0;
-    // Clear any existing animation interval
     if (mapContainer._animInterval) {
       clearInterval(mapContainer._animInterval);
     }
@@ -942,7 +1004,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const dist = haversine(12.9716, 77.5946, 13.3333, 78.2167);
     document.getElementById('distInfo').textContent = `❤️ ~${Math.round(dist)} km apart`;
     
-    // Store map reference globally for cleanup
     window._distanceMap = map;
     
     setTimeout(() => {
