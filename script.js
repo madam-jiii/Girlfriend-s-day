@@ -129,6 +129,21 @@ document.addEventListener('DOMContentLoaded', function() {
       window.scratchSwipeCount = 0;
     }
     
+    // Re-initialize the map
+    const mapContainer = document.getElementById('map');
+    if (mapContainer) {
+      // Remove any existing map instance
+      const existingMap = L.DomUtil.get('map');
+      if (existingMap) {
+        existingMap.remove();
+      }
+      // Clear the container
+      mapContainer.innerHTML = '';
+      mapContainer._leaflet_id = null;
+      // Re-initialize
+      initDistanceMap();
+    }
+    
     document.getElementById('app').scrollTo({ left: 0, behavior: 'smooth' });
     createHeartBurst();
   }
@@ -667,7 +682,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function toggleFullscreen() {
       if (!document.fullscreenElement) {
         if (container.requestFullscreen) {
-          container.requestFullscreen();
+          container.requestFullscreen().catch(() => {});
         } else if (container.webkitRequestFullscreen) {
           container.webkitRequestFullscreen();
         }
@@ -847,14 +862,30 @@ document.addEventListener('DOMContentLoaded', function() {
   function initDistanceMap() {
     const mapContainer = document.getElementById('map');
     
+    // Check if map is already initialized
     if (mapContainer._leaflet_id) {
-      mapContainer._leaflet_id = null;
+      // If map exists, remove it properly
       const existingMap = L.DomUtil.get('map');
       if (existingMap) {
         existingMap.remove();
+        mapContainer._leaflet_id = null;
+        mapContainer.innerHTML = '';
       }
     }
     
+    // Also check if there's a Leaflet map instance stored
+    if (mapContainer._leaflet_map) {
+      mapContainer._leaflet_map.remove();
+      mapContainer._leaflet_map = null;
+      mapContainer._leaflet_id = null;
+      mapContainer.innerHTML = '';
+    }
+    
+    // Clear any remaining leaflet containers
+    const leafletContainers = mapContainer.querySelectorAll('.leaflet-container');
+    leafletContainers.forEach(el => el.remove());
+    
+    // Create the map
     const map = L.map('map', {
       center: [12.9716, 77.5946],
       zoom: 8,
@@ -862,6 +893,9 @@ document.addEventListener('DOMContentLoaded', function() {
       fadeAnimation: true,
       attributionControl: true
     });
+    
+    // Store reference to map
+    mapContainer._leaflet_map = map;
     
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
       attribution: '© OpenStreetMap',
@@ -887,12 +921,15 @@ document.addEventListener('DOMContentLoaded', function() {
     }).addTo(map);
     
     let offset = 0;
+    // Clear any existing animation interval
+    if (mapContainer._animInterval) {
+      clearInterval(mapContainer._animInterval);
+    }
     const animInterval = setInterval(() => {
       offset = (offset + 0.5) % 20;
       polyline.setStyle({ dashOffset: -offset });
     }, 100);
-    
-    map._animInterval = animInterval;
+    mapContainer._animInterval = animInterval;
     
     function haversine(lat1, lon1, lat2, lon2) {
       const R = 6371; 
@@ -905,7 +942,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const dist = haversine(12.9716, 77.5946, 13.3333, 78.2167);
     document.getElementById('distInfo').textContent = `❤️ ~${Math.round(dist)} km apart`;
     
-    setTimeout(() => map.invalidateSize(), 500);
+    // Store map reference globally for cleanup
+    window._distanceMap = map;
+    
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 500);
   }
 
   function initGames() {
