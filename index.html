@@ -103,61 +103,67 @@
         </div>
       </section>
 
+      <!-- ===== UPDATED MUSIC SECTION - RESPONSIVE ===== -->
       <section id="music" class="section full-page">
         <h2 data-aos="fade-up"><i class="fas fa-music"></i> Music Player</h2>
-        <div class="glass" style="padding:1.8rem; max-width:450px; width:95%;" data-aos="fade-left">
-          <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
-            <div style="background: #2a1b32; border-radius:20px; padding:0.8rem; animation:spin 4s linear infinite;" id="cdAnimation">
-              <i class="fas fa-compact-disc" style="font-size:2.5rem; color:#c084fc;"></i>
+        <div class="glass music-player" data-aos="fade-left">
+          <!-- Top row: CD + Song Info -->
+          <div class="music-top-row">
+            <div class="cd-container" id="cdAnimation">
+              <i class="fas fa-compact-disc"></i>
             </div>
-            <div style="flex:1; min-width:0;">
-              <h4 id="songTitle" style="font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Song 1</h4>
-              <p id="songArtist" style="opacity:0.7; font-size:0.8rem;">❤️ Love Songs</p>
+            <div class="song-info">
+              <h4 id="songTitle">Song 1</h4>
+              <p id="songArtist">❤️ Love Songs</p>
             </div>
           </div>
           
           <audio id="musicPlayer"></audio>
           
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; margin-bottom:0.8rem;">
-            <button id="mpPrev" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-backward"></i></button>
-            <button id="mpPlay" class="btn-glow" style="padding:0.3rem 1.5rem; font-size:0.85rem;"><i class="fas fa-play"></i></button>
-            <button id="mpNext" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-forward"></i></button>
-            <button id="mpShuffle" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-shuffle"></i></button>
-            <button id="mpRepeat" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-repeat"></i></button>
+          <!-- Controls Row -->
+          <div class="controls-row">
+            <button id="mpPrev" class="btn-glow btn-small"><i class="fas fa-backward"></i></button>
+            <button id="mpPlay" class="btn-glow btn-play"><i class="fas fa-play"></i></button>
+            <button id="mpNext" class="btn-glow btn-small"><i class="fas fa-forward"></i></button>
+            <button id="mpShuffle" class="btn-glow btn-small"><i class="fas fa-shuffle"></i></button>
+            <button id="mpRepeat" class="btn-glow btn-small"><i class="fas fa-repeat"></i></button>
           </div>
           
-          <div style="display:flex; align-items:center; gap:0.5rem; width:100%;">
-            <span id="mpCurrentTime" style="font-size:0.7rem; min-width:40px;">0:00</span>
-            <input type="range" id="mpProgress" min="0" max="100" value="0" style="flex:1; accent-color:#f9a8d4;" />
-            <span id="mpDuration" style="font-size:0.7rem; min-width:40px;">0:00</span>
+          <!-- Progress Row -->
+          <div class="progress-row">
+            <span id="mpCurrentTime" class="time-label">0:00</span>
+            <input type="range" id="mpProgress" min="0" max="100" value="0" />
+            <span id="mpDuration" class="time-label">0:00</span>
           </div>
           
-          <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.5rem; width:100%;">
-            <i class="fas fa-volume-low" style="font-size:0.8rem;"></i>
-            <input type="range" id="mpVolume" min="0" max="1" step="0.1" value="0.5" style="flex:1; accent-color:#f9a8d4;" />
-            <i class="fas fa-volume-high" style="font-size:0.8rem;"></i>
+          <!-- Volume Row -->
+          <div class="volume-row">
+            <i class="fas fa-volume-low"></i>
+            <input type="range" id="mpVolume" min="0" max="1" step="0.1" value="0.5" />
+            <i class="fas fa-volume-high"></i>
           </div>
           
-          <div id="playlist" style="margin-top:0.8rem; max-height:100px; overflow-y:auto; background:rgba(255,255,255,0.05); border-radius:12px; padding:0.5rem;">
-            <div class="playlist-item" data-index="0" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s; background:rgba(249,168,212,0.15);">
+          <!-- Playlist -->
+          <div id="playlist">
+            <div class="playlist-item active" data-index="0">
               <span>🎵 Song 1</span>
-              <span style="font-size:0.7rem; opacity:0.6;">❤️</span>
+              <span class="icon">❤️</span>
             </div>
-            <div class="playlist-item" data-index="1" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+            <div class="playlist-item" data-index="1">
               <span>🎵 Song 2</span>
-              <span style="font-size:0.7rem; opacity:0.6;">💕</span>
+              <span class="icon">💕</span>
             </div>
-            <div class="playlist-item" data-index="2" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+            <div class="playlist-item" data-index="2">
               <span>🎵 Song 3</span>
-              <span style="font-size:0.7rem; opacity:0.6;">✨</span>
+              <span class="icon">✨</span>
             </div>
-            <div class="playlist-item" data-index="3" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+            <div class="playlist-item" data-index="3">
               <span>🎵 Song 4</span>
-              <span style="font-size:0.7rem; opacity:0.6;">🌹</span>
+              <span class="icon">🌹</span>
             </div>
-            <div class="playlist-item" data-index="4" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+            <div class="playlist-item" data-index="4">
               <span>🎵 Song 5</span>
-              <span style="font-size:0.7rem; opacity:0.6;">💖</span>
+              <span class="icon">💖</span>
             </div>
           </div>
         </div>
