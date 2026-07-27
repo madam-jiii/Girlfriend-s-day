@@ -64,84 +64,35 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 3000);
   }
 
-  function restartApp() {
-    isUnlocked = false;
-    document.getElementById('passInput').value = '';
-    document.getElementById('passMsg').innerHTML = '';
-    document.getElementById('passMsg').style.color = '';
-    document.getElementById('nextSectionBtn').style.display = 'inline-flex';
-    document.getElementById('restartBtn').style.display = 'none';
-    
-    if (window.finalFireworksInterval) {
-      clearInterval(window.finalFireworksInterval);
-      window.finalFireworksInterval = null;
-    }
-    if (window.scratchFireworksInterval) {
-      clearInterval(window.scratchFireworksInterval);
-      window.scratchFireworksInterval = null;
-    }
-    
-    document.querySelectorAll('.confetti-piece').forEach(el => el.remove());
-    document.querySelectorAll('.heart-float').forEach(el => el.remove());
-    
-    const finalMsg = document.getElementById('finalMessage');
-    const finalBtns = document.getElementById('finalButtons');
-    const celebration = document.getElementById('finalCelebration');
-    const finalBtn = document.getElementById('finalBtn');
-    
-    finalMsg.innerHTML = '';
-    finalBtns.style.display = 'none';
-    celebration.innerHTML = '';
-    finalBtn.textContent = '✨ Begin Finale';
-    finalBtn.style.opacity = '1';
-    finalBtn.disabled = false;
-    window.finalStage = 0;
-    
-    const bgMusic = document.getElementById('musicPlayer');
-    bgMusic.pause();
-    bgMusic.currentTime = 0;
-    
-    const scratchCanvas = document.getElementById('scratchCanvas');
-    if (scratchCanvas) {
-      const ctx = scratchCanvas.getContext('2d');
-      const w = scratchCanvas.width, h = scratchCanvas.height;
-      const gradient = ctx.createLinearGradient(0, 0, w, h);
-      gradient.addColorStop(0, 'rgba(192,132,252,0.9)');
-      gradient.addColorStop(1, 'rgba(249,168,212,0.9)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px Inter';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('✨ Swipe 4 times ✨', w/2, h/2 - 20);
-      ctx.font = '16px Inter';
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.fillText('💝 Swipes: 0/4 💕', w/2, h/2 + 30);
-      for (let i = 0; i < 80; i++) {
-        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.4})`;
-        ctx.beginPath();
-        ctx.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 0, 2 * Math.PI);
-        ctx.fill();
+  // Store references to audio/video for pausing
+  let audioPlayer = null;
+  let videoPlayer = null;
+  let isAudioPlaying = false;
+  let isVideoPlaying = false;
+
+  function pauseAllMedia() {
+    // Pause audio
+    if (audioPlayer) {
+      audioPlayer.pause();
+      isAudioPlaying = false;
+      const playBtn = document.getElementById('mpPlay');
+      if (playBtn) {
+        playBtn.innerHTML = '<i class="fas fa-play"></i>';
       }
-      document.getElementById('scratchResult').textContent = '❤️ Scratch to reveal';
-      window.scratchRevealed = false;
-      window.scratchSwipeCount = 0;
-    }
-    
-    const mapContainer = document.getElementById('map');
-    if (mapContainer) {
-      const existingMap = L.DomUtil.get('map');
-      if (existingMap) {
-        existingMap.remove();
+      const cdAnim = document.getElementById('cdAnimation');
+      if (cdAnim) {
+        cdAnim.style.animationPlayState = 'paused';
       }
-      mapContainer.innerHTML = '';
-      mapContainer._leaflet_id = null;
-      initDistanceMap();
     }
-    
-    document.getElementById('app').scrollTo({ left: 0, behavior: 'smooth' });
-    createHeartBurst();
+    // Pause video
+    if (videoPlayer) {
+      videoPlayer.pause();
+      isVideoPlaying = false;
+      const vPlayBtn = document.getElementById('vPlay');
+      if (vPlayBtn) {
+        vPlayBtn.innerHTML = '<i class="fas fa-play"></i>';
+      }
+    }
   }
 
   function initNavButtons() {
@@ -150,6 +101,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const nextBtn = document.getElementById('nextSectionBtn');
     const prevBtn = document.getElementById('prevSectionBtn');
     const restartBtn = document.getElementById('restartBtn');
+    
+    // Store current section index for tracking
+    let currentSectionIndex = 0;
+    
+    function handleSectionChange() {
+      // Pause all media when navigating
+      pauseAllMedia();
+    }
     
     nextBtn.addEventListener('click', () => {
       if (!isUnlocked) {
@@ -160,7 +119,9 @@ document.addEventListener('DOMContentLoaded', function() {
       const sectionWidth = window.innerWidth;
       const nextIndex = Math.floor((scrollLeft + 10) / sectionWidth) + 1;
       if (nextIndex < sections.length) {
+        handleSectionChange();
         app.scrollTo({ left: nextIndex * sectionWidth, behavior: 'smooth' });
+        currentSectionIndex = nextIndex;
       }
     });
     
@@ -173,7 +134,9 @@ document.addEventListener('DOMContentLoaded', function() {
       const sectionWidth = window.innerWidth;
       const prevIndex = Math.floor((scrollLeft - 10) / sectionWidth);
       if (prevIndex >= 0) {
+        handleSectionChange();
         app.scrollTo({ left: prevIndex * sectionWidth, behavior: 'smooth' });
+        currentSectionIndex = prevIndex;
       }
     });
     
@@ -181,6 +144,24 @@ document.addEventListener('DOMContentLoaded', function() {
     
     document.getElementById('enterBtn').addEventListener('click', () => {
       scrollToSection('password');
+    });
+    
+    // Listen to scroll events to detect section changes
+    app.addEventListener('scroll', () => {
+      const scrollLeft = app.scrollLeft;
+      const sectionWidth = window.innerWidth;
+      const newIndex = Math.round(scrollLeft / sectionWidth);
+      if (newIndex !== currentSectionIndex) {
+        currentSectionIndex = newIndex;
+        // Only pause if we're not on the music or video section
+        const currentSection = sections[currentSectionIndex];
+        if (currentSection) {
+          const sectionId = currentSection.id;
+          if (sectionId !== 'music' && sectionId !== 'video') {
+            pauseAllMedia();
+          }
+        }
+      }
     });
   }
 
@@ -484,6 +465,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function initMusicPlayer() {
     const audio = document.getElementById('musicPlayer');
+    audioPlayer = audio; // Store reference for pausing
+    
     const playBtn = document.getElementById('mpPlay');
     const prevBtn = document.getElementById('mpPrev');
     const nextBtn = document.getElementById('mpNext');
@@ -510,7 +493,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentSong = 0;
     let isShuffle = false;
     let isRepeat = false;
-    let isPlaying = false;
     let audioLoaded = false;
     
     function loadSong(index) {
@@ -526,16 +508,15 @@ document.addEventListener('DOMContentLoaded', function() {
       progress.value = 0;
       
       playlistItems.forEach((item, i) => {
-        item.style.background = i === index ? 'rgba(249,168,212,0.2)' : 'rgba(255,255,255,0.05)';
+        item.classList.toggle('active', i === index);
       });
       
-      // Show loading state
       playBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
       playBtn.disabled = true;
       
       audio.addEventListener('canplaythrough', function onCanPlay() {
         audioLoaded = true;
-        playBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+        playBtn.innerHTML = isAudioPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
         playBtn.disabled = false;
         duration.textContent = formatTime(audio.duration || 0);
         audio.removeEventListener('canplaythrough', onCanPlay);
@@ -546,7 +527,6 @@ document.addEventListener('DOMContentLoaded', function() {
         playBtn.disabled = false;
         audioLoaded = false;
         audio.removeEventListener('error', onError);
-        // Try to load next song if this one fails
         if (songs.length > 1) {
           setTimeout(() => {
             const nextIndex = (currentSong + 1) % songs.length;
@@ -555,7 +535,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       });
       
-      if (isPlaying) {
+      if (isAudioPlaying) {
         audio.play().catch(() => {
           playBtn.innerHTML = '<i class="fas fa-play"></i>';
           playBtn.disabled = false;
@@ -578,12 +558,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         playBtn.innerHTML = '<i class="fas fa-pause"></i>';
         cdAnimation.style.animationPlayState = 'running';
-        isPlaying = true;
+        isAudioPlaying = true;
       } else {
         audio.pause();
         playBtn.innerHTML = '<i class="fas fa-play"></i>';
         cdAnimation.style.animationPlayState = 'paused';
-        isPlaying = false;
+        isAudioPlaying = false;
       }
     }
     
@@ -597,7 +577,7 @@ document.addEventListener('DOMContentLoaded', function() {
         nextIndex = (currentSong + 1) % songs.length;
       }
       loadSong(nextIndex);
-      if (isPlaying) {
+      if (isAudioPlaying) {
         audio.play().catch(() => {});
         playBtn.innerHTML = '<i class="fas fa-pause"></i>';
         cdAnimation.style.animationPlayState = 'running';
@@ -607,7 +587,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function prevSong() {
       let prevIndex = (currentSong - 1 + songs.length) % songs.length;
       loadSong(prevIndex);
-      if (isPlaying) {
+      if (isAudioPlaying) {
         audio.play().catch(() => {});
         playBtn.innerHTML = '<i class="fas fa-pause"></i>';
         cdAnimation.style.animationPlayState = 'running';
@@ -634,7 +614,7 @@ document.addEventListener('DOMContentLoaded', function() {
       item.addEventListener('click', function() {
         const index = parseInt(this.dataset.index);
         loadSong(index);
-        isPlaying = true;
+        isAudioPlaying = true;
         audio.play().catch(() => {});
         playBtn.innerHTML = '<i class="fas fa-pause"></i>';
         cdAnimation.style.animationPlayState = 'running';
@@ -670,13 +650,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     audio.addEventListener('play', () => {
-      isPlaying = true;
+      isAudioPlaying = true;
       playBtn.innerHTML = '<i class="fas fa-pause"></i>';
       cdAnimation.style.animationPlayState = 'running';
     });
     
     audio.addEventListener('pause', () => {
-      isPlaying = false;
+      isAudioPlaying = false;
       playBtn.innerHTML = '<i class="fas fa-play"></i>';
       cdAnimation.style.animationPlayState = 'paused';
     });
@@ -695,6 +675,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function initVideoPlayer() {
     const video = document.getElementById('customVideo');
+    videoPlayer = video; // Store reference for pausing
+    
     const playBtn = document.getElementById('vPlay');
     const pauseBtn = document.getElementById('vPause');
     const restartBtn = document.getElementById('vRestart');
@@ -706,7 +688,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const controls = document.getElementById('videoControls');
     const container = controls.parentElement;
     let controlsTimeout = null;
-    let isPlaying = false;
     
     // Show a message when video can't load
     video.addEventListener('error', function() {
@@ -717,7 +698,6 @@ document.addEventListener('DOMContentLoaded', function() {
       video.style.display = 'none';
       parent.appendChild(msg);
       
-      // Update controls to show video is unavailable
       playBtn.disabled = true;
       pauseBtn.disabled = true;
     });
@@ -726,11 +706,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (video.paused) {
         video.play().catch(() => {});
         playBtn.innerHTML = '<i class="fas fa-pause"></i>';
-        isPlaying = true;
+        isVideoPlaying = true;
       } else {
         video.pause();
         playBtn.innerHTML = '<i class="fas fa-play"></i>';
-        isPlaying = false;
+        isVideoPlaying = false;
       }
     }
     
@@ -755,14 +735,13 @@ document.addEventListener('DOMContentLoaded', function() {
     function showControls() {
       controls.style.opacity = '1';
       clearTimeout(controlsTimeout);
-      if (isPlaying) {
+      if (isVideoPlaying) {
         controlsTimeout = setTimeout(() => {
           controls.style.opacity = '0';
         }, 3000);
       }
     }
     
-    // Only enable buttons if video can play
     function updateButtonStates() {
       const canPlay = video.readyState >= 2;
       playBtn.disabled = !canPlay;
@@ -774,20 +753,20 @@ document.addEventListener('DOMContentLoaded', function() {
     pauseBtn.addEventListener('click', () => {
       video.pause();
       playBtn.innerHTML = '<i class="fas fa-play"></i>';
-      isPlaying = false;
+      isVideoPlaying = false;
     });
     restartBtn.addEventListener('click', () => {
       video.currentTime = 0;
       video.play().catch(() => {});
       playBtn.innerHTML = '<i class="fas fa-pause"></i>';
-      isPlaying = true;
+      isVideoPlaying = true;
     });
     fullscreenBtn.addEventListener('click', toggleFullscreen);
     
     container.addEventListener('mouseenter', showControls);
     container.addEventListener('mousemove', showControls);
     container.addEventListener('mouseleave', () => {
-      if (isPlaying) {
+      if (isVideoPlaying) {
         controls.style.opacity = '0';
       }
     });
@@ -818,14 +797,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     video.addEventListener('play', () => {
-      isPlaying = true;
+      isVideoPlaying = true;
       playBtn.innerHTML = '<i class="fas fa-pause"></i>';
       showControls();
       updateButtonStates();
     });
     
     video.addEventListener('pause', () => {
-      isPlaying = false;
+      isVideoPlaying = false;
       playBtn.innerHTML = '<i class="fas fa-play"></i>';
       controls.style.opacity = '1';
     });
