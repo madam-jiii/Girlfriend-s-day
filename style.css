@@ -187,14 +187,22 @@ input[type="password"]:focus {
   100% { opacity: 0; transform: translateY(-180px) scale(0.6); }
 }
 
-/* ===== MUSIC PLAYER RESPONSIVE STYLES ===== */
-#music .glass {
+/* ===== MUSIC PLAYER STYLES ===== */
+.music-player {
   padding: 1.8rem;
   max-width: 450px;
   width: 95%;
 }
 
-#cdAnimation {
+.music-top-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+.cd-container {
   background: #2a1b32;
   border-radius: 20px;
   padding: 0.8rem;
@@ -207,30 +215,33 @@ input[type="password"]:focus {
   justify-content: center;
 }
 
-#cdAnimation i {
+.cd-container i {
   font-size: 2.5rem;
   color: #c084fc;
 }
 
-#music .glass .song-info {
+.song-info {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
-#songTitle {
+.song-info h4 {
   font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 1rem;
+  margin: 0;
 }
 
-#songArtist {
+.song-info p {
   opacity: 0.7;
   font-size: 0.8rem;
+  margin: 0;
 }
 
-#music .glass .controls-row {
+.controls-row {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
@@ -238,21 +249,25 @@ input[type="password"]:focus {
   margin-bottom: 0.8rem;
 }
 
-#music .glass .controls-row .btn-glow {
+.controls-row .btn-glow {
   padding: 0.3rem 0.8rem;
   font-size: 0.85rem;
   min-width: 40px;
   justify-content: center;
 }
 
-#music .glass .progress-row {
+.controls-row .btn-play {
+  padding: 0.3rem 1.5rem;
+}
+
+.progress-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   width: 100%;
 }
 
-#mpCurrentTime, #mpDuration {
+.time-label {
   font-size: 0.7rem;
   min-width: 40px;
   flex-shrink: 0;
@@ -289,7 +304,7 @@ input[type="password"]:focus {
   border: none;
 }
 
-#music .glass .volume-row {
+.volume-row {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -297,7 +312,7 @@ input[type="password"]:focus {
   width: 100%;
 }
 
-#music .glass .volume-row i {
+.volume-row i {
   font-size: 0.8rem;
   opacity: 0.7;
   flex-shrink: 0;
@@ -372,6 +387,11 @@ input[type="password"]:focus {
 
 .playlist-item.active {
   background: rgba(249,168,212,0.15) !important;
+}
+
+.playlist-item .icon {
+  font-size: 0.7rem;
+  opacity: 0.6;
 }
 
 /* ===== LETTER CARD STYLES ===== */
@@ -488,27 +508,30 @@ input[type="password"]:focus {
   }
   
   /* Music player tablet */
-  #music .glass {
+  .music-player {
     padding: 1.5rem;
     max-width: 400px;
   }
-  #cdAnimation {
+  .cd-container {
     width: 50px;
     height: 50px;
     padding: 0.6rem;
   }
-  #cdAnimation i {
+  .cd-container i {
     font-size: 2rem;
   }
-  #songTitle {
+  .song-info h4 {
     font-size: 0.9rem;
   }
-  #music .glass .controls-row .btn-glow {
+  .controls-row .btn-glow {
     padding: 0.25rem 0.6rem;
     font-size: 0.75rem;
     min-width: 35px;
   }
-  #mpCurrentTime, #mpDuration {
+  .controls-row .btn-play {
+    padding: 0.25rem 1rem;
+  }
+  .time-label {
     font-size: 0.65rem;
     min-width: 35px;
   }
@@ -612,60 +635,54 @@ input[type="password"]:focus {
   }
   
   /* ===== MUSIC PLAYER MOBILE ===== */
-  #music .glass {
+  .music-player {
     padding: 0.8rem;
     max-width: 100%;
     width: 98%;
     border-radius: 16px;
   }
   
-  #music .glass .song-info-container {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 0.8rem;
-    width: 100%;
+  .music-top-row {
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
   }
   
-  #cdAnimation {
+  .cd-container {
     width: 40px;
     height: 40px;
     padding: 0.4rem;
     border-radius: 14px;
-    flex-shrink: 0;
   }
-  #cdAnimation i {
+  .cd-container i {
     font-size: 1.5rem;
   }
   
-  #songTitle {
+  .song-info h4 {
     font-size: 0.8rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  #songArtist {
+  .song-info p {
     font-size: 0.65rem;
   }
   
-  #music .glass .controls-row {
+  .controls-row {
     gap: 0.3rem;
     margin-bottom: 0.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
   }
-  #music .glass .controls-row .btn-glow {
+  .controls-row .btn-glow {
     padding: 0.2rem 0.5rem;
     font-size: 0.65rem;
     min-width: 30px;
     border-radius: 30px;
     gap: 4px;
   }
+  .controls-row .btn-play {
+    padding: 0.2rem 1rem;
+  }
   
-  #music .glass .progress-row {
+  .progress-row {
     gap: 0.3rem;
   }
-  #mpCurrentTime, #mpDuration {
+  .time-label {
     font-size: 0.55rem;
     min-width: 30px;
   }
@@ -681,11 +698,11 @@ input[type="password"]:focus {
     height: 12px;
   }
   
-  #music .glass .volume-row {
+  .volume-row {
     gap: 0.3rem;
     margin-top: 0.3rem;
   }
-  #music .glass .volume-row i {
+  .volume-row i {
     font-size: 0.65rem;
   }
   #mpVolume {
@@ -711,7 +728,7 @@ input[type="password"]:focus {
     font-size: 0.7rem;
     border-radius: 6px;
   }
-  .playlist-item span:last-child {
+  .playlist-item .icon {
     font-size: 0.55rem;
   }
   
@@ -847,26 +864,29 @@ input[type="password"]:focus {
   }
   
   /* Music player ultra small */
-  #cdAnimation {
+  .cd-container {
     width: 32px;
     height: 32px;
     padding: 0.3rem;
   }
-  #cdAnimation i {
+  .cd-container i {
     font-size: 1.2rem;
   }
-  #songTitle {
+  .song-info h4 {
     font-size: 0.65rem;
   }
-  #songArtist {
+  .song-info p {
     font-size: 0.55rem;
   }
-  #music .glass .controls-row .btn-glow {
+  .controls-row .btn-glow {
     padding: 0.15rem 0.35rem;
     font-size: 0.55rem;
     min-width: 24px;
   }
-  #mpCurrentTime, #mpDuration {
+  .controls-row .btn-play {
+    padding: 0.15rem 0.6rem;
+  }
+  .time-label {
     font-size: 0.45rem;
     min-width: 25px;
   }
@@ -936,24 +956,24 @@ input[type="password"]:focus {
     min-height: 2rem;
   }
   
-  #music .glass {
+  .music-player {
     padding: 0.5rem;
   }
-  #cdAnimation {
+  .cd-container {
     width: 30px;
     height: 30px;
     padding: 0.3rem;
   }
-  #cdAnimation i {
+  .cd-container i {
     font-size: 1.2rem;
   }
-  #songTitle {
+  .song-info h4 {
     font-size: 0.7rem;
   }
-  #songArtist {
+  .song-info p {
     font-size: 0.55rem;
   }
-  #music .glass .controls-row .btn-glow {
+  .controls-row .btn-glow {
     padding: 0.15rem 0.4rem;
     font-size: 0.55rem;
     min-width: 24px;
@@ -1000,19 +1020,6 @@ input[type="password"]:focus {
   #giftBox:hover {
     transform: none !important;
   }
-}
-
-/* Scrollbar styling for playlist */
-#playlist::-webkit-scrollbar {
-  width: 4px;
-}
-#playlist::-webkit-scrollbar-track {
-  background: rgba(255,255,255,0.05);
-  border-radius: 4px;
-}
-#playlist::-webkit-scrollbar-thumb {
-  background: #c084fc;
-  border-radius: 4px;
 }
 
 /* Love meter touch support */
