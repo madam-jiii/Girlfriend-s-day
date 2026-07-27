@@ -95,6 +95,86 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
+  function restartApp() {
+    isUnlocked = false;
+    document.getElementById('passInput').value = '';
+    document.getElementById('passMsg').innerHTML = '';
+    document.getElementById('passMsg').style.color = '';
+    document.getElementById('nextSectionBtn').style.display = 'inline-flex';
+    document.getElementById('restartBtn').style.display = 'none';
+    
+    if (window.finalFireworksInterval) {
+      clearInterval(window.finalFireworksInterval);
+      window.finalFireworksInterval = null;
+    }
+    if (window.scratchFireworksInterval) {
+      clearInterval(window.scratchFireworksInterval);
+      window.scratchFireworksInterval = null;
+    }
+    
+    document.querySelectorAll('.confetti-piece').forEach(el => el.remove());
+    document.querySelectorAll('.heart-float').forEach(el => el.remove());
+    
+    const finalMsg = document.getElementById('finalMessage');
+    const finalBtns = document.getElementById('finalButtons');
+    const celebration = document.getElementById('finalCelebration');
+    const finalBtn = document.getElementById('finalBtn');
+    
+    finalMsg.innerHTML = '';
+    finalBtns.style.display = 'none';
+    celebration.innerHTML = '';
+    finalBtn.textContent = '✨ Begin Finale';
+    finalBtn.style.opacity = '1';
+    finalBtn.disabled = false;
+    window.finalStage = 0;
+    
+    const bgMusic = document.getElementById('musicPlayer');
+    bgMusic.pause();
+    bgMusic.currentTime = 0;
+    
+    const scratchCanvas = document.getElementById('scratchCanvas');
+    if (scratchCanvas) {
+      const ctx = scratchCanvas.getContext('2d');
+      const w = scratchCanvas.width, h = scratchCanvas.height;
+      const gradient = ctx.createLinearGradient(0, 0, w, h);
+      gradient.addColorStop(0, 'rgba(192,132,252,0.9)');
+      gradient.addColorStop(1, 'rgba(249,168,212,0.9)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Inter';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ Swipe 4 times ✨', w/2, h/2 - 20);
+      ctx.font = '16px Inter';
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillText('💝 Swipes: 0/4 💕', w/2, h/2 + 30);
+      for (let i = 0; i < 80; i++) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      document.getElementById('scratchResult').textContent = '❤️ Scratch to reveal';
+      window.scratchRevealed = false;
+      window.scratchSwipeCount = 0;
+    }
+    
+    const mapContainer = document.getElementById('map');
+    if (mapContainer) {
+      const existingMap = L.DomUtil.get('map');
+      if (existingMap) {
+        existingMap.remove();
+      }
+      mapContainer.innerHTML = '';
+      mapContainer._leaflet_id = null;
+      initDistanceMap();
+    }
+    
+    document.getElementById('app').scrollTo({ left: 0, behavior: 'smooth' });
+    createHeartBurst();
+  }
+
   function initNavButtons() {
     const sections = document.querySelectorAll('.full-page');
     const app = document.getElementById('app');
@@ -465,7 +545,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function initMusicPlayer() {
     const audio = document.getElementById('musicPlayer');
-    audioPlayer = audio; // Store reference for pausing
+    audioPlayer = audio;
     
     const playBtn = document.getElementById('mpPlay');
     const prevBtn = document.getElementById('mpPrev');
@@ -481,13 +561,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const cdAnimation = document.getElementById('cdAnimation');
     const playlistItems = document.querySelectorAll('.playlist-item');
     
-    // Use online audio sources that work
+    // Updated with local audio files
     const songs = [
-      { title: '❤️ Perfect', artist: 'Ed Sheeran', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
-      { title: '💕 Love Story', artist: 'Instrumental', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
-      { title: '✨ Forever', artist: 'Romantic Vibes', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
-      { title: '🌹 Soulmate', artist: 'Love Songs', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
-      { title: '💖 Eternal', artist: 'Heart Beats', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' }
+      { title: '❤️ Love Song 1', artist: 'For You', src: 'assets/audio/1.mp3' },
+      { title: '💕 Love Song 2', artist: 'My Heart', src: 'assets/audio/2.mp3' },
+      { title: '✨ Love Song 3', artist: 'Forever', src: 'assets/audio/3.mp3' },
+      { title: '🌹 Love Song 4', artist: 'Romance', src: 'assets/audio/4.mp3' },
+      { title: '💖 Love Song 5', artist: 'Eternal', src: 'assets/audio/5.mp3' }
     ];
     
     let currentSong = 0;
@@ -527,6 +607,7 @@ document.addEventListener('DOMContentLoaded', function() {
         playBtn.disabled = false;
         audioLoaded = false;
         audio.removeEventListener('error', onError);
+        // Try to load next song if this one fails
         if (songs.length > 1) {
           setTimeout(() => {
             const nextIndex = (currentSong + 1) % songs.length;
@@ -675,7 +756,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function initVideoPlayer() {
     const video = document.getElementById('customVideo');
-    videoPlayer = video; // Store reference for pausing
+    videoPlayer = video;
     
     const playBtn = document.getElementById('vPlay');
     const pauseBtn = document.getElementById('vPause');
