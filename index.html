@@ -1,0 +1,313 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>Girlfriend's Day · 1st August</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="loading-screen">
+    <div class="loader-heart"><i class="fas fa-heart"></i></div>
+    <p>loading love ...</p>
+  </div>
+
+  <div id="app" style="display:none;">
+
+    <button id="prevSectionBtn" class="btn-glow nav-btn" style="position:fixed; bottom:20px; left:20px; z-index:999; padding:0.6rem 1.2rem; font-size:1rem; border-radius:50px; box-shadow:0 0 30px rgba(192,132,252,0.6);">
+      <i class="fas fa-arrow-left"></i> Prev
+    </button>
+    <button id="nextSectionBtn" class="btn-glow nav-btn" style="position:fixed; bottom:20px; right:20px; z-index:999; padding:0.6rem 1.2rem; font-size:1rem; border-radius:50px; box-shadow:0 0 30px rgba(192,132,252,0.6);">
+      Next <i class="fas fa-arrow-right"></i>
+    </button>
+    <button id="restartBtn" class="btn-glow nav-btn" style="position:fixed; bottom:20px; right:20px; z-index:999; padding:0.6rem 1.2rem; font-size:1rem; border-radius:50px; box-shadow:0 0 30px rgba(192,132,252,0.6); display:none;">
+      <i class="fas fa-undo"></i> Restart
+    </button>
+
+    <div id="flashMessage" style="position:fixed; top:20px; left:50%; transform:translateX(-50%); background:rgba(255,80,80,0.95); color:white; padding:0.8rem 2rem; border-radius:50px; z-index:9999; font-weight:600; box-shadow:0 0 30px rgba(255,0,0,0.5); display:none; backdrop-filter:blur(10px);">
+      <i class="fas fa-exclamation-circle"></i> Please enter the secret code first!
+    </div>
+
+    <div id="sections-container">
+
+      <section id="welcome" class="section full-page">
+        <div class="glass hero-card" data-aos="zoom-in">
+          <i class="fas fa-heart" style="font-size:4rem; color:#f9a8d4; margin-bottom:1rem;"></i>
+          <h1 style="font-size:2.4rem; font-weight:300;">for <span style="font-weight:700; background:linear-gradient(135deg,#f9a8d4,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">you</span></h1>
+          <div id="typewriter" style="font-size:1.6rem; margin:0.8rem 0; min-height:4rem;"></div>
+          <button class="btn-glow" id="enterBtn"><i class="fas fa-arrow-right"></i> Enter My World</button>
+        </div>
+      </section>
+
+      <section id="password" class="section full-page">
+        <div class="glass" style="padding:2.5rem; width:100%; max-width:400px; text-align:center;">
+          <i class="fas fa-lock" style="font-size:3rem; color:#c084fc;"></i>
+          <h2 style="margin:1rem 0;">secret code</h2>
+          <input type="password" id="passInput" placeholder="••••••" style="background:rgba(255,255,255,0.1); border:1px solid #c084fc; border-radius:40px; padding:0.8rem 1.5rem; width:100%; color:white; font-size:1.2rem; text-align:center; outline:none;" />
+          <button id="passBtn" class="btn-glow" style="margin-top:1.5rem; width:100%; justify-content:center;"><i class="fas fa-unlock"></i> unlock</button>
+          <p id="passMsg" style="margin-top:1rem; min-height:2rem;"></p>
+        </div>
+      </section>
+
+      <section id="compliments" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-heart" style="color:#f9a8d4;"></i> compliments</h2>
+        <div class="glass" style="padding:2.5rem; max-width:500px; width:100%; text-align:center;" data-aos="flip-up">
+          <p id="complimentDisplay" style="font-size:1.5rem; min-height:5rem; margin-bottom:2rem;">✨</p>
+          <button id="complimentBtn" class="btn-glow"><i class="fas fa-heart"></i> new compliment</button>
+        </div>
+      </section>
+
+      <section id="wheel" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-circle-notch"></i> love wheel</h2>
+        <div class="glass" style="padding:2rem; max-width:400px; width:100%; text-align:center;" data-aos="zoom-in">
+          <canvas id="wheelCanvas" width="300" height="300" style="max-width:100%; height:auto; border-radius:50%; background: #1f1430;"></canvas>
+          <button id="spinBtn" class="btn-glow" style="margin-top:1.5rem;"><i class="fas fa-rotate"></i> spin</button>
+          <div id="wheelResult" style="margin-top:1rem; min-height:3rem; font-size:1.2rem;"></div>
+          <div style="margin-top:0.5rem; display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+            <button id="wheelReset" class="btn-glow" style="padding:0.3rem 1rem; font-size:0.8rem;"><i class="fas fa-undo"></i> reset</button>
+            <button id="wheelAdd" class="btn-glow" style="padding:0.3rem 1rem; font-size:0.8rem;"><i class="fas fa-plus"></i> add prize</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="gift" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-gift"></i> surprise box</h2>
+        <div class="glass" style="padding:2rem; max-width:400px; width:100%; text-align:center;" data-aos="flip-left">
+          <div id="giftBox" style="font-size:6rem; cursor:pointer; transition:0.2s; color:#f9a8d4;">🎁</div>
+          <button id="giftBtn" class="btn-glow" style="margin-top:1rem;"><i class="fas fa-gift"></i> open</button>
+          <p id="giftMsg" style="margin-top:1.5rem; min-height:3rem; font-size:1.2rem;"></p>
+        </div>
+      </section>
+
+      <section id="lovemeter" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-heartbeat"></i> love meter</h2>
+        <div class="glass" style="padding:2rem; max-width:500px; width:100%; display:flex; flex-direction:column; align-items:center;" data-aos="fade-right">
+          <div style="position:relative; width:200px; height:200px; margin:1rem auto;">
+            <canvas id="loveMeterCanvas" width="200" height="200" style="width:100%; height:100%;"></canvas>
+            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center;">
+              <div id="meterPercent" style="font-size:2rem; font-weight:700; color:#f9a8d4;">0%</div>
+              <div style="font-size:0.7rem; opacity:0.7;">❤️ love level</div>
+            </div>
+          </div>
+          <p id="meterMsg" style="margin-top:0.5rem; text-align:center; font-size:1rem; min-height:2.5rem;">Press and hold the heart to fill ❤️</p>
+          <button id="meterBtn" class="btn-glow" style="margin-top:0.5rem; padding:0.8rem 2rem; width:auto; justify-content:center; touch-action:none;">
+            <i class="fas fa-heart"></i> Hold to fill ❤️
+          </button>
+        </div>
+      </section>
+
+      <section id="music" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-music"></i> Music Player</h2>
+        <div class="glass" style="padding:1.8rem; max-width:450px; width:95%;" data-aos="fade-left">
+          <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+            <div style="background: #2a1b32; border-radius:20px; padding:0.8rem; animation:spin 4s linear infinite;" id="cdAnimation">
+              <i class="fas fa-compact-disc" style="font-size:2.5rem; color:#c084fc;"></i>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <h4 id="songTitle" style="font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Song 1</h4>
+              <p id="songArtist" style="opacity:0.7; font-size:0.8rem;">❤️ Love Songs</p>
+            </div>
+          </div>
+          
+          <audio id="musicPlayer"></audio>
+          
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; margin-bottom:0.8rem;">
+            <button id="mpPrev" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-backward"></i></button>
+            <button id="mpPlay" class="btn-glow" style="padding:0.3rem 1.5rem; font-size:0.85rem;"><i class="fas fa-play"></i></button>
+            <button id="mpNext" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-forward"></i></button>
+            <button id="mpShuffle" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-shuffle"></i></button>
+            <button id="mpRepeat" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-repeat"></i></button>
+          </div>
+          
+          <div style="display:flex; align-items:center; gap:0.5rem; width:100%;">
+            <span id="mpCurrentTime" style="font-size:0.7rem; min-width:40px;">0:00</span>
+            <input type="range" id="mpProgress" min="0" max="100" value="0" style="flex:1; accent-color:#f9a8d4;" />
+            <span id="mpDuration" style="font-size:0.7rem; min-width:40px;">0:00</span>
+          </div>
+          
+          <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.5rem; width:100%;">
+            <i class="fas fa-volume-low" style="font-size:0.8rem;"></i>
+            <input type="range" id="mpVolume" min="0" max="1" step="0.1" value="0.5" style="flex:1; accent-color:#f9a8d4;" />
+            <i class="fas fa-volume-high" style="font-size:0.8rem;"></i>
+          </div>
+          
+          <div id="playlist" style="margin-top:0.8rem; max-height:100px; overflow-y:auto; background:rgba(255,255,255,0.05); border-radius:12px; padding:0.5rem;">
+            <div class="playlist-item" data-index="0" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s; background:rgba(249,168,212,0.15);">
+              <span>🎵 Song 1</span>
+              <span style="font-size:0.7rem; opacity:0.6;">❤️</span>
+            </div>
+            <div class="playlist-item" data-index="1" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+              <span>🎵 Song 2</span>
+              <span style="font-size:0.7rem; opacity:0.6;">💕</span>
+            </div>
+            <div class="playlist-item" data-index="2" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+              <span>🎵 Song 3</span>
+              <span style="font-size:0.7rem; opacity:0.6;">✨</span>
+            </div>
+            <div class="playlist-item" data-index="3" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+              <span>🎵 Song 4</span>
+              <span style="font-size:0.7rem; opacity:0.6;">🌹</span>
+            </div>
+            <div class="playlist-item" data-index="4" style="padding:0.3rem 0.5rem; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
+              <span>🎵 Song 5</span>
+              <span style="font-size:0.7rem; opacity:0.6;">💖</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="letters" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-envelope-open-text"></i> Secret Love Letters</h2>
+        <div class="glass" style="padding:1.5rem; max-width:550px; width:95%; text-align:center;" data-aos="zoom-in">
+          <div id="letterDisplay" class="letter-card" style="min-height:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%;">
+            <div class="letter-envelope" id="envelopeIcon" style="cursor:pointer;"><i class="fas fa-envelope" style="font-size:3rem; color:#f9a8d4;"></i></div>
+            <p id="letterText" style="margin:0.5rem 0; font-size:1rem; width:100%;">❤️ Click the envelope to open</p>
+            <div id="letterCounter" style="font-size:0.8rem; opacity:0.7;">1 / 10</div>
+          </div>
+          <div style="display:flex; gap:0.5rem; margin-top:0.8rem; flex-wrap:wrap; justify-content:center;">
+            <button id="prevLetter" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-chevron-left"></i> prev</button>
+            <button id="nextLetter" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;">next <i class="fas fa-chevron-right"></i></button>
+            <button id="closeLetter" class="btn-glow" style="padding:0.3rem 0.8rem; font-size:0.85rem;"><i class="fas fa-times"></i> close</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="video" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-video"></i> Video Message</h2>
+        <div class="glass" style="padding:1.5rem; max-width:640px; width:95%;" data-aos="zoom-in">
+          <div style="position:relative; border-radius:16px; overflow:hidden; background:#1a0f1f;">
+            <video id="customVideo" width="100%" style="display:block; aspect-ratio:16/9; background:#0b0710;">
+              <source src="assets/video/video.mp4" type="video/mp4" />
+            </video>
+            
+            <div id="videoControls" style="position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent, rgba(0,0,0,0.8)); padding:0.5rem 1rem; opacity:0; transition:opacity 0.3s; display:flex; flex-direction:column; gap:0.3rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span id="vCurrentTime" style="color:white; font-size:0.7rem; min-width:40px;">0:00</span>
+                <input type="range" id="vProgress" min="0" max="100" value="0" style="flex:1; accent-color:#f9a8d4; height:4px;" />
+                <span id="vDuration" style="color:white; font-size:0.7rem; min-width:40px;">0:00</span>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; align-items:center;">
+                <button id="vPlay" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-play"></i></button>
+                <button id="vPause" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-pause"></i></button>
+                <button id="vRestart" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-undo"></i></button>
+                <button id="vFullscreen" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-expand"></i></button>
+                <div style="display:flex; align-items:center; gap:0.3rem; margin-left:0.5rem;">
+                  <i class="fas fa-volume-low" style="color:white; font-size:0.7rem;"></i>
+                  <input type="range" id="vVolume" min="0" max="1" step="0.1" value="0.5" style="width:60px; accent-color:#f9a8d4;" />
+                  <i class="fas fa-volume-high" style="color:white; font-size:0.7rem;"></i>
+                </div>
+                <span id="vQuality" style="color:white; font-size:0.6rem; opacity:0.5; margin-left:auto;">❤️</span>
+              </div>
+            </div>
+          </div>
+          <p style="text-align:center; margin-top:0.5rem; font-size:0.9rem; opacity:0.7;">❤️ A special video message just for you ❤️</p>
+        </div>
+      </section>
+
+      <section id="counter" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-clock"></i> Live Love Counter</h2>
+        <div class="glass" style="padding:2rem; max-width:500px; width:95%; text-align:center;" data-aos="flip-up">
+          <div id="counterDisplay" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; font-size:1.1rem;">
+            <div>❤️ <span id="cYears">0</span>y</div>
+            <div>❤️ <span id="cMonths">0</span>m</div>
+            <div>❤️ <span id="cDays">0</span>d</div>
+            <div>❤️ <span id="cHours">0</span>h</div>
+            <div>❤️ <span id="cMinutes">0</span>m</div>
+            <div>❤️ <span id="cSeconds">0</span>s</div>
+          </div>
+          <div style="margin-top:1rem; font-size:0.9rem; opacity:0.7;">💕 First Meet: 29/06/2026</div>
+          <div id="counterExtra" style="margin-top:0.5rem; font-size:0.9rem;">🎉 Anniversary in <span id="annivDays">0</span> days</div>
+        </div>
+      </section>
+
+      <section id="distancemap" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-map"></i> Live Distance</h2>
+        <div class="glass" style="padding:1rem; max-width:600px; width:95%;" data-aos="zoom-in">
+          <div id="map" style="height:300px; width:100%; border-radius:20px; overflow:hidden;"></div>
+          <div style="text-align:center; margin-top:0.8rem;">
+            <p>📍 Bangalore <i class="fas fa-heart" style="color:#f9a8d4;"></i> Srinivaspur</p>
+            <p id="distInfo">❤️ ~120 km apart</p>
+            <p style="font-size:0.9rem; opacity:0.7;">No matter how many kilometres, you're closest to my heart ❤️</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="games" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-gamepad"></i> Mini Games</h2>
+        <div class="glass" style="padding:1.5rem; max-width:500px; width:95%;" data-aos="flip-up">
+          <div style="display:flex; flex-wrap:wrap; gap:0.8rem; justify-content:center;">
+            <button class="btn-glow" id="gameHeart"><i class="fas fa-heart"></i> Catch Hearts</button>
+            <button class="btn-glow" id="gameBalloon"><i class="fas fa-balloon"></i> Pop Balloons</button>
+            <button class="btn-glow" id="gameBox"><i class="fas fa-gift"></i> Find Heart</button>
+          </div>
+          <div id="gameArea" style="margin-top:1.5rem; min-height:120px; text-align:center; background:rgba(255,255,255,0.05); border-radius:20px; padding:1rem;">
+            <p>❤️ Choose a game above</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="coupons" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-ticket"></i> Love Coupon Book</h2>
+        <div class="glass" style="padding:1.5rem; max-width:500px; width:95%;" data-aos="zoom-in">
+          <div id="couponCarousel" style="display:flex; overflow-x:auto; gap:1rem; padding:0.5rem 0; scroll-snap-type:x mandatory;">
+            <div class="coupon-card" style="min-width:130px; background:linear-gradient(135deg,#f9a8d4,#c084fc); padding:0.8rem; border-radius:20px; text-align:center; scroll-snap-align:start; color:#1a0f1f; flex-shrink:0;">🤗 Unlimited Hugs <br><button class="redeemBtn" style="margin-top:0.5rem; background:white; border:none; border-radius:30px; padding:0.2rem 0.8rem; font-size:0.8rem;">Redeem</button></div>
+            <div class="coupon-card" style="min-width:130px; background:linear-gradient(135deg,#f9a8d4,#c084fc); padding:0.8rem; border-radius:20px; text-align:center; scroll-snap-align:start; color:#1a0f1f; flex-shrink:0;">😘 Unlimited Kisses <br><button class="redeemBtn" style="margin-top:0.5rem; background:white; border:none; border-radius:30px; padding:0.2rem 0.8rem; font-size:0.8rem;">Redeem</button></div>
+            <div class="coupon-card" style="min-width:130px; background:linear-gradient(135deg,#f9a8d4,#c084fc); padding:0.8rem; border-radius:20px; text-align:center; scroll-snap-align:start; color:#1a0f1f; flex-shrink:0;">🎬 Movie Night <br><button class="redeemBtn" style="margin-top:0.5rem; background:white; border:none; border-radius:30px; padding:0.2rem 0.8rem; font-size:0.8rem;">Redeem</button></div>
+            <div class="coupon-card" style="min-width:130px; background:linear-gradient(135deg,#f9a8d4,#c084fc); padding:0.8rem; border-radius:20px; text-align:center; scroll-snap-align:start; color:#1a0f1f; flex-shrink:0;">🍦 Ice Cream Date <br><button class="redeemBtn" style="margin-top:0.5rem; background:white; border:none; border-radius:30px; padding:0.2rem 0.8rem; font-size:0.8rem;">Redeem</button></div>
+            <div class="coupon-card" style="min-width:130px; background:linear-gradient(135deg,#f9a8d4,#c084fc); padding:0.8rem; border-radius:20px; text-align:center; scroll-snap-align:start; color:#1a0f1f; flex-shrink:0;">🌹 Romantic Date <br><button class="redeemBtn" style="margin-top:0.5rem; background:white; border:none; border-radius:30px; padding:0.2rem 0.8rem; font-size:0.8rem;">Redeem</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reasons" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-heart"></i> Reasons I Love You</h2>
+        <div class="glass" style="padding:2rem; max-width:500px; width:95%; text-align:center;" data-aos="zoom-in">
+          <p id="reasonDisplay" style="font-size:1.2rem; min-height:5rem;">❤️ Reason #1</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; margin-top:0.5rem;">
+            <button id="prevReason" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-chevron-left"></i></button>
+            <button id="nextReason" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-chevron-right"></i></button>
+            <button id="randomReason" class="btn-glow" style="padding:0.2rem 0.8rem; font-size:0.85rem;"><i class="fas fa-shuffle"></i></button>
+          </div>
+          <div id="reasonCounter" style="margin-top:0.5rem; font-size:0.8rem; opacity:0.6;">1 / 150</div>
+        </div>
+      </section>
+
+      <section id="scratch" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-hand-sparkles"></i> Scratch Card</h2>
+        <div class="glass" style="padding:1.5rem; max-width:400px; width:95%;" data-aos="zoom-in">
+          <div style="position:relative; border-radius:20px; overflow:hidden; background:#c084fc;">
+            <canvas id="scratchCanvas" width="300" height="200" style="width:100%; height:auto; display:block; cursor:pointer;"></canvas>
+          </div>
+          <p id="scratchResult" style="text-align:center; margin-top:0.5rem; font-size:1rem;">❤️ Scratch to reveal</p>
+        </div>
+      </section>
+
+      <section id="final" class="section full-page">
+        <h2 data-aos="fade-up"><i class="fas fa-sparkles"></i> Grand Finale</h2>
+        <div class="glass" style="padding:2.5rem; max-width:500px; width:95%; text-align:center;" data-aos="flip-up">
+          <button id="finalBtn" class="btn-glow" style="font-size:1.3rem; padding:1rem 2rem;"><i class="fas fa-sparkles"></i> Begin Finale</button>
+          <div id="finalMessage" style="margin-top:1.5rem; font-size:1.1rem; min-height:5rem;"></div>
+          <div id="finalButtons" style="display:none; gap:1rem; justify-content:center; margin-top:1rem;">
+            <button id="finalYes" class="btn-glow" style="padding:0.5rem 1.5rem;">❤️ YES</button>
+            <button id="finalAlways" class="btn-glow" style="padding:0.5rem 1.5rem;">💖 ALWAYS</button>
+          </div>
+          <div id="finalCelebration" style="margin-top:1rem; font-size:1.5rem; min-height:3rem;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
