@@ -111,6 +111,11 @@ body {
 .btn-glow:active {
   transform: scale(0.96);
 }
+.btn-glow:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
 .hero-card {
   padding: 2.5rem 2rem;
   max-width: 450px;
@@ -181,26 +186,195 @@ input[type="password"]:focus {
   0% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-180px) scale(0.6); }
 }
-@media (max-width: 480px) {
-  .btn-glow {
-    padding: 0.6rem 1.2rem;
-    font-size: 0.9rem;
-  }
-  .full-page {
-    padding: 1rem 0.8rem;
-  }
-  .nav-btn {
-    bottom: 12px !important;
-    padding: 0.4rem 0.8rem !important;
-    font-size: 0.75rem !important;
-  }
-  #prevSectionBtn { left: 12px !important; }
-  #nextSectionBtn { right: 12px !important; }
-  #restartBtn { right: 12px !important; }
-  .glass { padding: 1.2rem; border-radius: 20px; }
-  #counterDisplay { grid-template-columns: 1fr 1fr 1fr; gap: 0.3rem; font-size: 0.9rem; }
-  .coupon-card { min-width: 110px; padding: 0.6rem; font-size: 0.8rem; }
+
+/* ===== MUSIC PLAYER RESPONSIVE STYLES ===== */
+#music .glass {
+  padding: 1.8rem;
+  max-width: 450px;
+  width: 95%;
 }
+
+#cdAnimation {
+  background: #2a1b32;
+  border-radius: 20px;
+  padding: 0.8rem;
+  animation: spin 4s linear infinite;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#cdAnimation i {
+  font-size: 2.5rem;
+  color: #c084fc;
+}
+
+#music .glass .song-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#songTitle {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+}
+
+#songArtist {
+  opacity: 0.7;
+  font-size: 0.8rem;
+}
+
+#music .glass .controls-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 0.8rem;
+}
+
+#music .glass .controls-row .btn-glow {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  min-width: 40px;
+  justify-content: center;
+}
+
+#music .glass .progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+#mpCurrentTime, #mpDuration {
+  font-size: 0.7rem;
+  min-width: 40px;
+  flex-shrink: 0;
+}
+
+#mpProgress {
+  flex: 1;
+  accent-color: #f9a8d4;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  outline: none;
+}
+
+#mpProgress::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f9a8d4;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(249,168,212,0.4);
+}
+
+#mpProgress::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f9a8d4;
+  cursor: pointer;
+  border: none;
+}
+
+#music .glass .volume-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+#music .glass .volume-row i {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+#mpVolume {
+  flex: 1;
+  accent-color: #f9a8d4;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  outline: none;
+}
+
+#mpVolume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f9a8d4;
+  cursor: pointer;
+}
+
+#mpVolume::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f9a8d4;
+  cursor: pointer;
+  border: none;
+}
+
+#playlist {
+  margin-top: 0.8rem;
+  max-height: 100px;
+  overflow-y: auto;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 0.5rem;
+}
+
+#playlist::-webkit-scrollbar {
+  width: 4px;
+}
+
+#playlist::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
+}
+
+#playlist::-webkit-scrollbar-thumb {
+  background: #c084fc;
+  border-radius: 4px;
+}
+
+.playlist-item {
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.2s;
+}
+
+.playlist-item:hover {
+  background: rgba(249,168,212,0.1) !important;
+}
+
+.playlist-item.active {
+  background: rgba(249,168,212,0.15) !important;
+}
+
+/* ===== LETTER CARD STYLES ===== */
 .letter-card {
   background: rgba(255, 240, 255, 0.08);
   backdrop-filter: blur(16px);
@@ -256,6 +430,8 @@ input[type="password"]:focus {
   transition: 0.3s;
 }
 .letter-envelope:hover { transform: scale(1.1); }
+
+/* ===== COUPON STYLES ===== */
 .coupon-card {
   min-width: 130px;
   background: linear-gradient(135deg,#f9a8d4,#c084fc);
@@ -277,19 +453,628 @@ input[type="password"]:focus {
   font-size: 0.8rem;
 }
 .redeemBtn:disabled { opacity: 0.4; cursor: not-allowed; }
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-@media (max-width: 600px) {
-  .full-page { padding: 0.8rem 0.5rem; }
-  .glass { padding: 1rem; border-radius: 16px; }
-  #counterDisplay { grid-template-columns: 1fr 1fr 1fr; gap: 0.2rem; font-size: 0.8rem; }
-  .letter-card { padding: 0.8rem; min-height: 150px; }
-  .letter-card .letter-content { padding: 0.8rem; }
-  .letter-card .letter-content .letter-body { font-size: 0.85rem; line-height: 1.5; }
-  .coupon-card { min-width: 100px; padding: 0.5rem; font-size: 0.7rem; }
-  .btn-glow { padding: 0.5rem 1rem; font-size: 0.8rem; gap: 6px; }
-  h2 { font-size: 1.3rem !important; }
-  #typewriter { font-size: 1.2rem; min-height: 3rem; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes spin { 
+  0% { transform: rotate(0deg); } 
+  100% { transform: rotate(360deg); } 
 }
+
+/* ===== RESPONSIVE BREAKPOINTS ===== */
+
+/* Tablets and small desktops */
+@media (max-width: 768px) {
+  .full-page {
+    padding: 1.5rem 1rem;
+  }
+  .glass {
+    padding: 1.5rem;
+    border-radius: 24px;
+  }
+  .btn-glow {
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+  }
+  h2 {
+    font-size: 1.6rem !important;
+  }
+  #typewriter {
+    font-size: 1.3rem;
+    min-height: 3.5rem;
+  }
+  .hero-card {
+    padding: 2rem 1.5rem;
+    max-width: 400px;
+  }
+  
+  /* Music player tablet */
+  #music .glass {
+    padding: 1.5rem;
+    max-width: 400px;
+  }
+  #cdAnimation {
+    width: 50px;
+    height: 50px;
+    padding: 0.6rem;
+  }
+  #cdAnimation i {
+    font-size: 2rem;
+  }
+  #songTitle {
+    font-size: 0.9rem;
+  }
+  #music .glass .controls-row .btn-glow {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    min-width: 35px;
+  }
+  #mpCurrentTime, #mpDuration {
+    font-size: 0.65rem;
+    min-width: 35px;
+  }
+  .playlist-item {
+    font-size: 0.85rem;
+  }
+  
+  /* Video player tablet */
+  #video .glass {
+    padding: 1.2rem;
+  }
+  #videoControls {
+    padding: 0.3rem 0.6rem;
+  }
+  #videoControls .btn-glow {
+    padding: 0.15rem 0.6rem;
+    font-size: 0.7rem;
+  }
+  #vCurrentTime, #vDuration {
+    font-size: 0.6rem;
+    min-width: 30px;
+  }
+  #vVolume {
+    width: 40px;
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+  .btn-glow {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+  .full-page {
+    padding: 0.8rem 0.5rem;
+  }
+  .nav-btn {
+    bottom: 10px !important;
+    padding: 0.35rem 0.6rem !important;
+    font-size: 0.65rem !important;
+  }
+  #prevSectionBtn { left: 8px !important; }
+  #nextSectionBtn { right: 8px !important; }
+  #restartBtn { right: 8px !important; }
+  .glass { 
+    padding: 0.8rem; 
+    border-radius: 16px; 
+  }
+  h2 { 
+    font-size: 1.2rem !important; 
+    margin-bottom: 0.3rem;
+  }
+  #typewriter {
+    font-size: 1rem;
+    min-height: 2.8rem;
+  }
+  .hero-card {
+    padding: 1.5rem 1rem;
+    max-width: 340px;
+  }
+  .hero-card h1 {
+    font-size: 1.8rem !important;
+  }
+  
+  /* Counter grid */
+  #counterDisplay {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.2rem;
+    font-size: 0.7rem;
+  }
+  
+  /* Coupon cards */
+  .coupon-card {
+    min-width: 90px;
+    padding: 0.4rem;
+    font-size: 0.65rem;
+  }
+  .coupon-card .redeemBtn {
+    font-size: 0.6rem;
+    padding: 0.1rem 0.5rem;
+  }
+  
+  /* Letter card */
+  .letter-card {
+    padding: 0.6rem;
+    min-height: 130px;
+  }
+  .letter-card .letter-content {
+    padding: 0.6rem;
+  }
+  .letter-card .letter-content .letter-body {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .letter-card .letter-content .letter-header {
+    font-size: 0.65rem;
+  }
+  .letter-envelope {
+    font-size: 2rem;
+  }
+  
+  /* ===== MUSIC PLAYER MOBILE ===== */
+  #music .glass {
+    padding: 0.8rem;
+    max-width: 100%;
+    width: 98%;
+    border-radius: 16px;
+  }
+  
+  #music .glass .song-info-container {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+    width: 100%;
+  }
+  
+  #cdAnimation {
+    width: 40px;
+    height: 40px;
+    padding: 0.4rem;
+    border-radius: 14px;
+    flex-shrink: 0;
+  }
+  #cdAnimation i {
+    font-size: 1.5rem;
+  }
+  
+  #songTitle {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #songArtist {
+    font-size: 0.65rem;
+  }
+  
+  #music .glass .controls-row {
+    gap: 0.3rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #music .glass .controls-row .btn-glow {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.65rem;
+    min-width: 30px;
+    border-radius: 30px;
+    gap: 4px;
+  }
+  
+  #music .glass .progress-row {
+    gap: 0.3rem;
+  }
+  #mpCurrentTime, #mpDuration {
+    font-size: 0.55rem;
+    min-width: 30px;
+  }
+  #mpProgress {
+    height: 3px;
+  }
+  #mpProgress::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+  }
+  #mpProgress::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+  }
+  
+  #music .glass .volume-row {
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+  }
+  #music .glass .volume-row i {
+    font-size: 0.65rem;
+  }
+  #mpVolume {
+    height: 3px;
+  }
+  #mpVolume::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+  }
+  #mpVolume::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+  }
+  
+  #playlist {
+    max-height: 70px;
+    margin-top: 0.5rem;
+    padding: 0.3rem;
+    border-radius: 10px;
+  }
+  .playlist-item {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+    border-radius: 6px;
+  }
+  .playlist-item span:last-child {
+    font-size: 0.55rem;
+  }
+  
+  /* ===== VIDEO PLAYER MOBILE ===== */
+  #video .glass {
+    padding: 0.6rem;
+    border-radius: 12px;
+    max-width: 100%;
+    width: 98%;
+  }
+  #video .glass > div {
+    border-radius: 12px;
+  }
+  #videoControls {
+    padding: 0.2rem 0.4rem;
+    gap: 0.15rem;
+  }
+  #videoControls .btn-glow {
+    padding: 0.1rem 0.4rem;
+    font-size: 0.55rem;
+    min-width: 24px;
+    border-radius: 20px;
+    gap: 3px;
+  }
+  #vCurrentTime, #vDuration {
+    font-size: 0.5rem;
+    min-width: 25px;
+  }
+  #vProgress {
+    height: 3px;
+  }
+  #vProgress::-webkit-slider-thumb {
+    width: 10px;
+    height: 10px;
+  }
+  #vVolume {
+    width: 30px;
+    height: 3px;
+  }
+  #vVolume::-webkit-slider-thumb {
+    width: 10px;
+    height: 10px;
+  }
+  #video .glass p {
+    font-size: 0.7rem;
+    margin-top: 0.3rem;
+  }
+  
+  /* Wheel */
+  #wheelCanvas {
+    width: 180px !important;
+    height: 180px !important;
+  }
+  
+  /* Gift */
+  #giftBox {
+    font-size: 4rem;
+  }
+  
+  /* Love Meter */
+  #loveMeterCanvas {
+    width: 130px !important;
+    height: 130px !important;
+  }
+  
+  /* Scratch Card */
+  #scratchCanvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+  
+  /* Distance Map */
+  #map {
+    height: 180px !important;
+  }
+  
+  /* Games */
+  #gameArea {
+    min-height: 80px;
+    padding: 0.6rem;
+  }
+  #gameArea .boxItem {
+    font-size: 1.8rem !important;
+    width: 45px !important;
+  }
+  #gameArea #heartZone, #gameArea #balloonZone {
+    height: 60px !important;
+  }
+  #gameArea .btn-glow {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.7rem;
+  }
+  
+  /* Reasons */
+  #reasonDisplay {
+    font-size: 0.9rem;
+    min-height: 3.5rem;
+  }
+  
+  /* Final section */
+  #final .glass {
+    padding: 1.2rem;
+  }
+  #final .btn-glow {
+    font-size: 1rem;
+    padding: 0.6rem 1.2rem;
+  }
+  #finalMessage {
+    font-size: 0.9rem;
+    min-height: 4rem;
+  }
+  #finalCelebration {
+    font-size: 1.2rem;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .full-page {
+    padding: 0.5rem 0.3rem;
+  }
+  .glass {
+    padding: 0.5rem;
+    border-radius: 12px;
+  }
+  h2 {
+    font-size: 1rem !important;
+  }
+  .btn-glow {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.65rem;
+    gap: 4px;
+  }
+  
+  /* Music player ultra small */
+  #cdAnimation {
+    width: 32px;
+    height: 32px;
+    padding: 0.3rem;
+  }
+  #cdAnimation i {
+    font-size: 1.2rem;
+  }
+  #songTitle {
+    font-size: 0.65rem;
+  }
+  #songArtist {
+    font-size: 0.55rem;
+  }
+  #music .glass .controls-row .btn-glow {
+    padding: 0.15rem 0.35rem;
+    font-size: 0.55rem;
+    min-width: 24px;
+  }
+  #mpCurrentTime, #mpDuration {
+    font-size: 0.45rem;
+    min-width: 25px;
+  }
+  .playlist-item {
+    font-size: 0.6rem;
+    padding: 0.15rem 0.3rem;
+  }
+  
+  #videoControls .btn-glow {
+    padding: 0.08rem 0.3rem;
+    font-size: 0.45rem;
+    min-width: 20px;
+  }
+  #vCurrentTime, #vDuration {
+    font-size: 0.4rem;
+    min-width: 20px;
+  }
+  #vVolume {
+    width: 25px;
+  }
+  
+  #counterDisplay {
+    font-size: 0.6rem;
+    gap: 0.1rem;
+  }
+  
+  #wheelCanvas {
+    width: 140px !important;
+    height: 140px !important;
+  }
+  
+  #giftBox {
+    font-size: 3rem;
+  }
+  
+  #loveMeterCanvas {
+    width: 100px !important;
+    height: 100px !important;
+  }
+  
+  #map {
+    height: 140px !important;
+  }
+}
+
+/* Landscape orientation fix for mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .full-page {
+    padding: 0.5rem 1rem;
+    justify-content: flex-start;
+    padding-top: 1rem;
+  }
+  .glass {
+    padding: 0.6rem;
+    border-radius: 14px;
+  }
+  h2 {
+    font-size: 1rem !important;
+    margin-bottom: 0.2rem;
+  }
+  .btn-glow {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.7rem;
+  }
+  #typewriter {
+    font-size: 0.9rem;
+    min-height: 2rem;
+  }
+  
+  #music .glass {
+    padding: 0.5rem;
+  }
+  #cdAnimation {
+    width: 30px;
+    height: 30px;
+    padding: 0.3rem;
+  }
+  #cdAnimation i {
+    font-size: 1.2rem;
+  }
+  #songTitle {
+    font-size: 0.7rem;
+  }
+  #songArtist {
+    font-size: 0.55rem;
+  }
+  #music .glass .controls-row .btn-glow {
+    padding: 0.15rem 0.4rem;
+    font-size: 0.55rem;
+    min-width: 24px;
+  }
+  #playlist {
+    max-height: 50px;
+  }
+  .playlist-item {
+    font-size: 0.6rem;
+    padding: 0.1rem 0.3rem;
+  }
+  
+  #video .glass {
+    padding: 0.4rem;
+  }
+  #videoControls {
+    padding: 0.15rem 0.3rem;
+  }
+  #videoControls .btn-glow {
+    padding: 0.08rem 0.3rem;
+    font-size: 0.45rem;
+    min-width: 18px;
+  }
+  #vCurrentTime, #vDuration {
+    font-size: 0.4rem;
+    min-width: 20px;
+  }
+  #map {
+    height: 120px !important;
+  }
+}
+
+/* Fix for touch devices */
+@media (hover: none) {
+  .btn-glow:hover {
+    transform: none !important;
+  }
+  .coupon-card:hover {
+    transform: none !important;
+  }
+  .letter-envelope:hover {
+    transform: none !important;
+  }
+  #giftBox:hover {
+    transform: none !important;
+  }
+}
+
+/* Scrollbar styling for playlist */
+#playlist::-webkit-scrollbar {
+  width: 4px;
+}
+#playlist::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+  border-radius: 4px;
+}
+#playlist::-webkit-scrollbar-thumb {
+  background: #c084fc;
+  border-radius: 4px;
+}
+
+/* Love meter touch support */
 #loveMeterCanvas {
   touch-action: none;
+}
+
+/* Heart marker for map */
+.heart-marker {
+  background: none !important;
+  border: none !important;
+}
+
+/* Ensure all glass elements are visible */
+.full-page .glass {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Responsive text sizing for headings */
+h1 {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+h2 {
+  font-size: clamp(1.2rem, 3vw, 2rem);
+}
+h3 {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+}
+h4 {
+  font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+}
+
+/* General responsive text */
+p, span, div {
+  word-break: break-word;
+}
+
+/* Image fallback for scratch card */
+#scratchCanvas {
+  background: #1a0f1f;
+  touch-action: none;
+}
+
+/* Responsive container for sections with multiple items */
+.flex-wrap-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+/* Grid responsive */
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .responsive-grid {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 0.3rem;
+  }
 }
